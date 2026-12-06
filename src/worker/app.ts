@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import { jwk } from 'hono/jwk';
+import { secureHeaders } from 'hono/secure-headers';
 import { ZodError } from 'zod';
 import { coffees } from './routes/coffees';
 import { recipes } from './routes/recipes';
@@ -8,31 +8,16 @@ import { shots } from './routes/shots';
 import { images } from './routes/images';
 import { system } from './routes/system';
 import { ai } from './routes/ai';
+import { requireAccess, sameOriginOnly } from './security';
 
 export type AppEnv = { Bindings: Env };
 
 export const app = new Hono<AppEnv>().basePath('/api');
 
-/**
- * Login is handled by Cloudflare Access in front of the Worker. As a second line
- * of defence the Worker verifies the Access token on every API request, and
- * refuses everything if Access isn't configured (fails closed).
- */
-app.use('*', async (c, next) => {
-  if (c.env.AUTH_DISABLED === 'true') return next();
-  const team = c.env.ACCESS_TEAM_DOMAIN?.replace(/^https?:\/\//, '').replace(/\/$/, '');
-  const aud = c.env.ACCESS_AUD;
-  if (!team || !aud) {
-    return c.json({ error: 'Cloudflare Access is not configured (set ACCESS_TEAM_DOMAIN and ACCESS_AUD).' }, 503);
-  }
-  return jwk({
-    jwks_uri: `https://${team}/cdn-cgi/access/certs`,
-    headerName: 'Cf-Access-Jwt-Assertion',
-    cookie: 'CF_Authorization',
-    alg: ['RS256'],
-    verification: { aud, iss: `https://${team}` },
-  })(c, next);
-});
+// Order matters: security headers on every response, then login, then CSRF.
+app.use('*', secureHeaders({ crossOriginResourcePolicy: 'same-origin', referrerPolicy: 'no-referrer' }));
+app.use('*', requireAccess);
+app.use('*', sameOriginOnly);
 
 app.route('/', system);
 app.route('/coffees', coffees);

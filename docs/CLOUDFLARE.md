@@ -111,6 +111,8 @@ You'll do these once; the code side (wrangler config, migrations) will already b
    deliberate: the Worker refuses to run unprotected.
    (Don't set these two in the dashboard instead: each deploy resets variables to what's in `wrangler.jsonc`.
    Secrets, like the API key below, are not affected.)
+   Then go through the checklist in [SECURITY.md](SECURITY.md): only your email allowed, preview URLs protected,
+   session length, and two-factor authentication on your email.
 6. **(M4) Add the Claude API key**: *Worker → Settings → Variables and Secrets → Add → Secret* →
    `ANTHROPIC_API_KEY`. See §6 for creating a capped key first.
 7. **Open it on the iPhone**: visit the workers.dev URL, sign in with the email code, then

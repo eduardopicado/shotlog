@@ -6,6 +6,7 @@ Personal coffee journal and espresso dial-in assistant for a Breville Dual Boile
 
 * **Spec:** [docs/SPEC.md](docs/SPEC.md) — every rule, field and screen.
 * **Cloudflare guide:** [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md) — what each piece is and how to deploy from a browser.
+* **Security:** [docs/SECURITY.md](docs/SECURITY.md) — how the app and your API key are protected, and your setup checklist.
 
 ## Status
 
